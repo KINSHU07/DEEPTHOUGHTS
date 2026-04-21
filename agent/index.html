@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Reflection — DeepThought</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0b0d;--bg2:#111318;--bg3:#181c24;--bg4:#1e2230;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--border3:rgba(255,255,255,0.22);
+  --text:#e2e0d8;--text2:#9b9992;--text3:#5e5c58;--text4:#3a3835;
+  --a1:#f07b5a;--a1bg:rgba(240,123,90,0.1);--a1border:rgba(240,123,90,0.25);
+  --a2:#3cb8ae;--a2bg:rgba(60,184,174,0.1);--a2border:rgba(60,184,174,0.25);
+  --a3:#9b7ef8;--a3bg:rgba(155,126,248,0.1);--a3border:rgba(155,126,248,0.25);
+  --green:#5ec989;--greenbg:rgba(94,201,137,0.1);
+  --accent:#7c6af7;--accentbg:rgba(124,106,247,0.12);
+  --r:12px;--rs:8px;--t:0.24s cubic-bezier(.4,0,.2,1)
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;line-height:1.65;overflow-x:hidden}
+
+/* ── TOP BAR ── */
+.topbar{width:100%;padding:0 28px;height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:50}
+.logo{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--text3);text-transform:uppercase}
+.logo b{color:var(--text2);font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.axis-dots{display:flex;gap:5px;align-items:center}
+.ad{width:7px;height:7px;border-radius:50%;background:var(--border2);transition:all .3s}
+.ad.on1{background:var(--a1);box-shadow:0 0 6px var(--a1)}
+.ad.on2{background:var(--a2);box-shadow:0 0 6px var(--a2)}
+.ad.on3{background:var(--a3);box-shadow:0 0 6px var(--a3)}
+.ad.done{background:var(--green)}
+.session-btn{font-size:11px;color:var(--text3);cursor:pointer;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;transition:all var(--t)}
+.session-btn:hover{border-color:var(--border2);color:var(--text2);background:var(--bg2)}
+
+/* ── PROGRESS ── */
+.prog-wrap{width:100%;height:2px;background:var(--border);position:sticky;top:52px;z-index:49}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--a3));border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ── MAIN ── */
+.stage{width:100%;max-width:620px;padding:40px 20px 120px;flex:1}
+
+/* ── CARD ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:32px 36px;animation:fadeUp .35s ease forwards;position:relative;overflow:hidden}
+.card-accent{position:absolute;top:0;left:0;right:0;height:2px}
+.c-a1 .card-accent{background:linear-gradient(90deg,var(--a1) 0%,transparent 65%)}
+.c-a2 .card-accent{background:linear-gradient(90deg,var(--a2) 0%,transparent 65%)}
+.c-a3 .card-accent{background:linear-gradient(90deg,var(--a3) 0%,transparent 65%)}
+.c-end .card-accent{background:linear-gradient(90deg,var(--green) 0%,transparent 65%)}
+.c-summary .card-accent{background:linear-gradient(90deg,var(--accent) 0%,var(--a3) 100%)}
+
+/* ── AXIS BADGE ── */
+.axis-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-bottom:18px}
+.ab-a1{background:var(--a1bg);color:var(--a1);border:1px solid var(--a1border)}
+.ab-a2{background:var(--a2bg);color:var(--a2);border:1px solid var(--a2border)}
+.ab-a3{background:var(--a3bg);color:var(--a3);border:1px solid var(--a3border)}
+.ab-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* ── TEXT ── */
+.q-text{font-size:18px;font-weight:400;line-height:1.65;color:var(--text);margin-bottom:26px}
+.q-text em{font-style:italic;color:var(--text2)}
+.r-text{font-size:15px;line-height:1.8;color:var(--text2);border-left:2px solid var(--border2);padding-left:18px;margin-bottom:4px}
+.r-text p+p{margin-top:14px}
+.bridge-text{font-size:16px;font-style:italic;color:var(--text2);text-align:center;padding:8px 0}
+
+/* ── OPTIONS ── */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:13px 16px;color:var(--text);font-size:14px;text-align:left;cursor:pointer;transition:all var(--t);display:flex;align-items:center;gap:12px;line-height:1.4}
+.opt:hover{border-color:var(--border3);background:var(--bg4);transform:translateX(3px);color:var(--text)}
+.opt:active{transform:translateX(1px) scale(.998)}
+.opt .ltr{width:20px;height:20px;border-radius:5px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--text3);flex-shrink:0;transition:all var(--t);letter-spacing:0}
+.opt:hover .ltr{background:var(--accent);color:#fff}
+.c-a1 .opt:hover .ltr{background:var(--a1)}
+.c-a2 .opt:hover .ltr{background:var(--a2)}
+.c-a3 .opt:hover .ltr{background:var(--a3)}
+
+/* ── BUTTONS ── */
+.btn{background:transparent;border:1px solid var(--border2);border-radius:var(--rs);padding:11px 24px;color:var(--text2);font-size:13px;cursor:pointer;transition:all var(--t);margin-top:24px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--border3);color:var(--text);background:var(--bg3)}
+.btn-primary{background:var(--accentbg);border-color:rgba(124,106,247,.35);color:var(--accent)}
+.btn-primary:hover{background:rgba(124,106,247,.2);border-color:rgba(124,106,247,.55);color:#a99cfa}
+
+/* ── SUMMARY ── */
+.sum-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:22px 0 24px}
+.sum-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:14px 12px;text-align:center}
+.sum-card .sc-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.sum-card .sc-val{font-size:13px;font-weight:500}
+.sum-card .sc-bar{height:3px;border-radius:2px;margin-top:8px;background:var(--border)}
+.sum-card .sc-fill{height:100%;border-radius:2px;transition:width .8s .3s cubic-bezier(.4,0,.2,1)}
+.sum-reflection{background:var(--bg3);border-radius:var(--rs);border:1px solid var(--border);padding:18px 20px;font-size:14px;line-height:1.75;color:var(--text2);margin-bottom:16px}
+.sum-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+
+/* ── HISTORY PANEL ── */
+.history-panel{position:fixed;top:0;right:0;height:100vh;width:320px;background:var(--bg2);border-left:1px solid var(--border);z-index:200;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:24px}
+.history-panel.open{transform:translateX(0)}
+.hp-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.hp-sub{font-size:11px;color:var(--text3);margin-bottom:20px}
+.hp-close{position:absolute;top:20px;right:20px;background:transparent;border:none;color:var(--text3);font-size:18px;cursor:pointer;line-height:1}
+.hp-close:hover{color:var(--text)}
+.hp-empty{font-size:13px;color:var(--text3);text-align:center;padding:40px 0}
+.hist-entry{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:14px;margin-bottom:10px}
+.he-date{font-size:11px;color:var(--text3);margin-bottom:8px}
+.he-pills{display:flex;gap:6px;flex-wrap:wrap}
+.he-pill{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.hp1{background:var(--a1bg);color:var(--a1)}
+.hp2{background:var(--a2bg);color:var(--a2)}
+.hp3{background:var(--a3bg);color:var(--a3)}
+.he-mood{font-size:12px;color:var(--text2);margin-top:8px;font-style:italic}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199;display:none}
+.overlay.open{display:block}
+
+/* ── START SCREEN ── */
+.start-hero{text-align:center;padding:16px 0 8px}
+.start-icon{font-size:32px;margin-bottom:16px}
+.start-title{font-size:22px;font-weight:500;margin-bottom:8px;color:var(--text)}
+.start-sub{font-size:14px;color:var(--text3);margin-bottom:28px;line-height:1.6}
+.start-axes{display:flex;gap:8px;justify-content:center;margin-bottom:28px;flex-wrap:wrap}
+.axis-pill{font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase}
+
+/* ── END SCREEN ── */
+.end-screen{text-align:center;padding:24px 0}
+.end-icon{width:52px;height:52px;border-radius:50%;background:var(--greenbg);border:1px solid rgba(94,201,137,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:22px}
+.end-text{font-size:18px;color:var(--text2);font-style:italic;margin-bottom:8px}
+.end-sub{font-size:13px;color:var(--text3)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 18px;font-size:13px;color:var(--text2);z-index:300;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+  .stage{padding:24px 14px 80px}
+  .card{padding:22px 18px}
+  .q-text{font-size:16px}
+  .sum-grid{grid-template-columns:1fr}
+  .history-panel{width:100%}
+  .sum-actions{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><b>DeepThought</b> · Reflection</div>
+  <div class="topbar-right">
+    <div class="axis-dots"><div class="ad" id="d1"></div><div class="ad" id="d2"></div><div class="ad" id="d3"></div></div>
+    <button class="session-btn" onclick="toggleHistory()">Sessions ↗</button>
+  </div>
+</div>
+<div class="prog-wrap"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+
+<div class="stage"><div id="root"></div></div>
+
+<div class="overlay" id="overlay" onclick="toggleHistory()"></div>
+<div class="history-panel" id="hp">
+  <div class="hp-title">Past sessions</div>
+  <div class="hp-sub">Your reflection history</div>
+  <button class="hp-close" onclick="toggleHistory()">✕</button>
+  <div id="hpContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// TREE — loaded from inline data (no LLM, no API)
+// ══════════════════════════════════════════════
+const TREE = {
+  START:{type:"start",text:"Good evening.\n\nBefore the day slips away — let's spend five minutes looking at it together.\n\nThis isn't a performance review. There's no right answer. The only point is to see today a little more clearly than you did when you were living it.",target:"A1_OPEN"},
+  A1_OPEN:{type:"question",axis:"a1",label:"Axis I · Locus of Control",text:"If today were a weather report, what would it be?",opts:["Sunny — things mostly went my way","Cloudy — mixed, hard to read","Stormy — it was rough from the start","Foggy — I'm genuinely not sure what happened"],next:"A1_D1"},
+  A1_D1:{type:"decision",key:"A1_OPEN",routes:[{m:["Sunny — things mostly went my way","Cloudy — mixed, hard to read"],t:"A1_Q_HIGH"},{m:["Stormy — it was rough from the start","Foggy — I'm genuinely not sure what happened"],t:"A1_Q_LOW"}]},
+  A1_Q_HIGH:{type:"question",axis:"a1",label:"Axis I · Locus of Control",text:"You said today felt \"{A1_OPEN}\". When things moved in your favour — what was behind that?",opts:["I had prepared well or made a smart call earlier","I adapted quickly when something shifted","Circumstances were kind — good timing, good luck","Someone else made it possible — I rode their effort"],next:"A1_D2H"},
+  A1_Q_LOW:{type:"question",axis:"a1",label:"Axis I · Locus of Control",text:"You said today felt \"{A1_OPEN}\". When things got difficult — what was your first instinct?",opts:["I looked for what I could still control","I waited, hoping it would resolve itself","I pushed through even without a clear plan","I froze — I genuinely didn't know what to do"],next:"A1_D2L"},
+  A1_D2H:{type:"decision",key:"A1_Q_HIGH",routes:[{m:["I had prepared well or made a smart call earlier","I adapted quickly when something shifted"],t:"A1_Q_AGENCY"},{m:["Circumstances were kind — good timing, good luck","Someone else made it possible — I rode their effort"],t:"A1_Q_CREDIT"}]},
+  A1_D2L:{type:"decision",key:"A1_Q_LOW",routes:[{m:["I looked for what I could still control","I pushed through even without a clear plan"],t:"A1_Q_AGENCY"},{m:["I waited, hoping it would resolve itself","I froze — I genuinely didn't know what to do"],t:"A1_Q_STUCK"}]},
+  A1_Q_AGENCY:{type:"question",axis:"a1",label:"Axis I · Locus of Control",text:"Think of the hardest moment today. In the middle of it — was there a choice that was yours to make, even a small one?",opts:["Yes — and I made it consciously","Yes — I only saw it afterwards, in hindsight","Maybe — I'm genuinely not sure","No — I was completely at the mercy of what was happening"],next:"A1_D3"},
+  A1_Q_CREDIT:{type:"question",axis:"a1",label:"Axis I · Locus of Control",text:"When things went well today — did you feel like you earned it, or did it feel like it simply arrived?",opts:["I earned it — I had done the groundwork","Mostly earned, with some luck involved","Mostly luck — I was in the right place at the right time","It arrived — I'm honestly not sure I deserved it"],next:"A1_D3B"},
+  A1_Q_STUCK:{type:"question",axis:"a1",label:"Axis I · Locus of Control",text:"When you felt stuck or frozen today — what was the story running in the background?",opts:['"This keeps happening to me" — a pattern I can\'t break','"I don\'t have what it takes for this"','"Nobody is showing up the way I need them to"','"This is hard — but I\'ve been here before"'],next:"A1_D4"},
+  A1_D3:{type:"decision",key:"A1_Q_AGENCY",routes:[{m:["Yes — and I made it consciously","Yes — I only saw it afterwards, in hindsight"],t:"A1_R_INT"},{m:["Maybe — I'm genuinely not sure","No — I was completely at the mercy of what was happening"],t:"A1_R_EXT"}]},
+  A1_D3B:{type:"decision",key:"A1_Q_CREDIT",routes:[{m:["I earned it — I had done the groundwork","Mostly earned, with some luck involved"],t:"A1_R_INT"},{m:["Mostly luck — I was in the right place at the right time","It arrived — I'm honestly not sure I deserved it"],t:"A1_R_EXT_SOFT"}]},
+  A1_D4:{type:"decision",key:"A1_Q_STUCK",routes:[{m:['"This keeps happening to me" — a pattern I can\'t break','"I don\'t have what it takes for this"','"Nobody is showing up the way I need them to"'],t:"A1_R_EXT"},{m:['"This is hard — but I\'ve been here before"'],t:"A1_R_INT_QUIET"}]},
+  A1_R_INT:{type:"reflection",axis:"a1",signal:"axis1:internal",text:"You stayed in the driver's seat today — even when the road was rough. That's not about controlling outcomes. It's about choosing your response.\n\nAgency isn't always loud. Sometimes it's the quiet decision to take one more deliberate step when everything in you wanted to stop.",target:"B12"},
+  A1_R_INT_QUIET:{type:"reflection",axis:"a1",signal:"axis1:internal",text:"Even through the fog, you held onto something — the knowledge that you've navigated hard before. That's one of the most durable forms of agency: not certainty, but continuity.\n\nYou didn't need to see the whole road. You just needed to remember you've walked one before.",target:"B12"},
+  A1_R_EXT:{type:"reflection",axis:"a1",signal:"axis1:external",text:"Tough days pull our gaze outward — to what others did, what circumstances allowed, what luck withheld. That's a completely human response.\n\nBut somewhere in today, you made a call. You might not have labelled it a choice at the time. It still was. The question for tomorrow isn't 'How do I control more?' It's: 'Where do I already have more room than I'm using?'",target:"B12"},
+  A1_R_EXT_SOFT:{type:"reflection",axis:"a1",signal:"axis1:external",text:"There's a particular blindspot that comes with good days: not seeing your own role in them. Luck is real. But so is the preparation that puts you in position to benefit from it.\n\nThe question isn't whether you deserved today. You may well have. It's: what did you build — even quietly — that made today possible?",target:"B12"},
+  B12:{type:"bridge",text:"Now let's shift from how you handled today — to what you gave.",target:"A2_OPEN"},
+  A2_OPEN:{type:"question",axis:"a2",label:"Axis II · Contribution vs Entitlement",text:"Think about your most significant interaction today. What was the energy underneath it, if you're honest?",opts:["I was genuinely trying to help or create something","I showed up and did my part — nothing more, nothing less","I was waiting to receive something: recognition, clarity, support","I was going through the motions — not really present"],next:"A2_D1"},
+  A2_D1:{type:"decision",key:"A2_OPEN",routes:[{m:["I was genuinely trying to help or create something"],t:"A2_Q_DEEP"},{m:["I showed up and did my part — nothing more, nothing less"],t:"A2_Q_FLAT"},{m:["I was waiting to receive something: recognition, clarity, support","I was going through the motions — not really present"],t:"A2_Q_ENT"}]},
+  A2_Q_DEEP:{type:"question",axis:"a2",label:"Axis II · Contribution vs Entitlement",text:"Was there a moment today where you gave something that cost you — time, energy, comfort — without being asked?",opts:["Yes — and it went unrecognised, which stung a little","Yes — and it felt right regardless of whether anyone noticed","I intended to, but the moment passed","Not today — I was genuinely running on empty"],next:"A2_D2D"},
+  A2_Q_FLAT:{type:"question",axis:"a2",label:"Axis II · Contribution vs Entitlement",text:"When you \"did your part\" today — was that a deliberate choice, or more like a ceiling you didn't push past?",opts:["A deliberate choice — I was protecting my energy","A ceiling — there were real constraints I couldn't get past","A bit of both, honestly","I just did what was in front of me without thinking about it"],next:"A2_R_CONT_FLAT"},
+  A2_Q_ENT:{type:"question",axis:"a2",label:"Axis II · Contribution vs Entitlement",text:"What specifically did you feel you deserved today that didn't come?",opts:["Recognition for work I'd done well","More direction or support from above","Fairness — something felt inequitable","I'm not sure — just a vague sense of 'not enough'"],next:"A2_D2E"},
+  A2_D2D:{type:"decision",key:"A2_Q_DEEP",routes:[{m:["Yes — and it felt right regardless of whether anyone noticed","Yes — and it went unrecognised, which stung a little"],t:"A2_R_CONT_STRONG"},{m:["I intended to, but the moment passed","Not today — I was genuinely running on empty"],t:"A2_Q_BARRIER"}]},
+  A2_D2E:{type:"decision",key:"A2_Q_ENT",routes:[{m:["Recognition for work I'd done well","Fairness — something felt inequitable"],t:"A2_Q_ENT_PROBE"},{m:["More direction or support from above","I'm not sure — just a vague sense of 'not enough'"],t:"A2_R_ENT"}]},
+  A2_Q_BARRIER:{type:"question",axis:"a2",label:"Axis II · Contribution vs Entitlement",text:"What stood between you and giving more today?",opts:["I was genuinely depleted — nothing left in the tank","I didn't feel it was safe to go beyond what was expected","I didn't believe it would make a difference or be noticed","I was absorbed in my own needs and concerns"],next:"A2_D3B"},
+  A2_D3B:{type:"decision",key:"A2_Q_BARRIER",routes:[{m:["I was genuinely depleted — nothing left in the tank","I didn't feel it was safe to go beyond what was expected"],t:"A2_R_CONT_TIRED"},{m:["I didn't believe it would make a difference or be noticed","I was absorbed in my own needs and concerns"],t:"A2_R_ENT_MILD"}]},
+  A2_Q_ENT_PROBE:{type:"question",axis:"a2",label:"Axis II · Contribution vs Entitlement",text:"While you were waiting for that recognition or fairness — what were you actively offering?",opts:["I kept contributing regardless — I didn't let it slow me down","I pulled back a little — why extend myself if it won't land?","I did my job, but my heart wasn't in it","I spent more energy on the unfairness than on the actual work"],next:"A2_D3E"},
+  A2_D3E:{type:"decision",key:"A2_Q_ENT_PROBE",routes:[{m:["I kept contributing regardless — I didn't let it slow me down"],t:"A2_R_CONT_STRONG"},{m:["I pulled back a little — why extend myself if it won't land?","I did my job, but my heart wasn't in it","I spent more energy on the unfairness than on the actual work"],t:"A2_R_ENT_AWARE"}]},
+  A2_R_CONT_STRONG:{type:"reflection",axis:"a2",signal:"axis2:contribution",text:"You contributed today — perhaps more than you'll ever be credited for. That gap between effort and acknowledgement is real, and it's one of the quieter frustrations of working life.\n\nBut here's what's worth keeping: the value of what you gave isn't stored in whether someone noticed. It lives in the fact that you did it — and in what you become from doing it consistently.",target:"B23"},
+  A2_R_CONT_FLAT:{type:"reflection",axis:"a2",signal:"axis2:contribution",text:"Doing your part reliably is underrated — it's the floor most organisations stand on.\n\nBut there may be a question worth holding lightly: is there something just beyond your current edge that you've been not quite reaching? Not out of laziness — out of habit, or caution, or simply not seeing it. That gap, if it exists, is usually the most interesting place to look.",target:"B23"},
+  A2_R_CONT_TIRED:{type:"reflection",axis:"a2",signal:"axis2:contribution",text:"Giving requires having something to give. There is no sustainable version of contribution that skips the part where you refill.\n\nIf today left you empty, that's real information — not a character flaw. Rest isn't the opposite of contribution. Sometimes it's the precondition for the kind that actually matters.",target:"B23"},
+  A2_R_ENT_MILD:{type:"reflection",axis:"a2",signal:"axis2:entitlement",text:"Self-focus isn't automatically a flaw — everyone has days when their own needs take up the whole frame.\n\nThe question is whether it's a reasonable response to a real need, or a pattern that's quietly becoming the default. Worth sitting with: was today about preserving something genuinely important, or about keeping score in a game where no one wins?",target:"B23"},
+  A2_R_ENT:{type:"reflection",axis:"a2",signal:"axis2:entitlement",text:"Feeling undervalued is real — and sometimes completely justified. Your need for direction, recognition, and fair treatment is legitimate.\n\nThe question isn't whether you deserved more. You may well have. It's: what were you offering while you waited? Because those two things run on separate tracks — and only one of them is within your control.",target:"B23"},
+  A2_R_ENT_AWARE:{type:"reflection",axis:"a2",signal:"axis2:entitlement",text:"Something important just happened: you noticed the pull. You saw that the feeling of unfairness had started directing your energy away from the work — and you named it honestly.\n\nThat kind of self-awareness is rarer than it sounds. The unfairness may be real. And the noticing is exactly where the choice lives.",target:"B23"},
+  B23:{type:"bridge",text:"One more shift — from what you gave, to who you were thinking about while you gave it.",target:"A3_OPEN"},
+  A3_OPEN:{type:"question",axis:"a3",label:"Axis III · Radius of Concern",text:"When today's biggest challenge was unfolding — whose experience were you most aware of?",opts:["Mine — it was my problem, my stress, my situation","Mine and one other person's — we were in it together","My team's — we were all affected","Someone further out: a customer, user, or person downstream"],next:"A3_D1"},
+  A3_D1:{type:"decision",key:"A3_OPEN",routes:[{m:["Mine — it was my problem, my stress, my situation"],t:"A3_Q_SELF"},{m:["Mine and one other person's — we were in it together"],t:"A3_Q_DYAD"},{m:["My team's — we were all affected","Someone further out: a customer, user, or person downstream"],t:"A3_Q_WIDE"}]},
+  A3_Q_SELF:{type:"question",axis:"a3",label:"Axis III · Radius of Concern",text:"While you were inside that challenge — were you aware of how it might be landing on others, or mostly in your own experience?",opts:["Tunnel vision — I was entirely in my own head","I was aware of others, but stayed focused on myself","I noticed others being affected and it registered","The impact on others was actually my main concern"],next:"A3_D2S"},
+  A3_Q_DYAD:{type:"question",axis:"a3",label:"Axis III · Radius of Concern",text:"In that interaction — where was most of your attention?",opts:["On making my point and being heard","On understanding what they were actually experiencing","On getting through it — survival mode, less about understanding","Genuinely split — I was tracking both of us"],next:"A3_D2D"},
+  A3_Q_WIDE:{type:"question",axis:"a3",label:"Axis III · Radius of Concern",text:"When you think about who your work ultimately served today — how present were those people in your mind while doing it?",opts:["Very present — I could picture specific people clearly","Somewhat present — I thought of them when relevant","Abstract — I know they exist but didn't feel connected","Not present — I was focused on tasks, not the people they serve"],next:"A3_D2W"},
+  A3_D2S:{type:"decision",key:"A3_Q_SELF",routes:[{m:["Tunnel vision — I was entirely in my own head","I was aware of others, but stayed focused on myself"],t:"A3_Q_PROBE"},{m:["I noticed others being affected and it registered","The impact on others was actually my main concern"],t:"A3_R_ALTRO"}]},
+  A3_D2D:{type:"decision",key:"A3_Q_DYAD",routes:[{m:["On making my point and being heard","On getting through it — survival mode, less about understanding"],t:"A3_Q_PROBE"},{m:["On understanding what they were actually experiencing","Genuinely split — I was tracking both of us"],t:"A3_R_ALTRO"}]},
+  A3_D2W:{type:"decision",key:"A3_Q_WIDE",routes:[{m:["Very present — I could picture specific people clearly","Somewhat present — I thought of them when relevant"],t:"A3_R_ALTRO"},{m:["Abstract — I know they exist but didn't feel connected","Not present — I was focused on tasks, not the people they serve"],t:"A3_Q_PROBE"}]},
+  A3_Q_PROBE:{type:"question",axis:"a3",label:"Axis III · Radius of Concern",text:"Looking back — is there one person your work touched today whose experience you didn't really consider?",opts:["Yes — and I find myself wondering how it landed for them","Probably, but I can't picture who specifically","No — I think I had a decent read on those around me","I'm not sure my work directly touched anyone today"],next:"A3_D3"},
+  A3_D3:{type:"decision",key:"A3_Q_PROBE",routes:[{m:["Yes — and I find myself wondering how it landed for them"],t:"A3_R_SELF_AWARE"},{m:["Probably, but I can't picture who specifically","I'm not sure my work directly touched anyone today"],t:"A3_R_SELF"},{m:["No — I think I had a decent read on those around me"],t:"A3_R_ALTRO_Q"}]},
+  A3_R_SELF:{type:"reflection",axis:"a3",signal:"axis3:self",text:"Today your attention stayed close — on your own experience, your own challenges, your own needs. That's honest, and sometimes exactly right.\n\nA small experiment for tomorrow: pick one person your work reaches — someone further out, the person your effort ultimately serves. Hold them in your mind for just one hour. Notice whether it changes how the work feels.",target:"SUMMARY"},
+  A3_R_SELF_AWARE:{type:"reflection",axis:"a3",signal:"axis3:self",text:"Something shifted just now: you named someone whose experience you hadn't considered — and immediately started wondering about them. That wondering is perspective-taking. It doesn't require certainty. It just requires the question.\n\nYou asked it. That is the practice.",target:"SUMMARY"},
+  A3_R_ALTRO_Q:{type:"reflection",axis:"a3",signal:"axis3:altrocentric",text:"You were tracking the people around you today — perhaps without naming it as such. That background awareness, that sense of how your actions are landing on others, is one of the quieter forms of altrocentric thinking.\n\nIt doesn't always announce itself. It shows up as attentiveness.",target:"SUMMARY"},
+  A3_R_ALTRO:{type:"reflection",axis:"a3",signal:"axis3:altrocentric",text:"You moved beyond your own frame today — you held someone else in view while navigating your own experience. That kind of perspective-taking is a practice, not a personality trait. You practiced it today.\n\nMaslow called this self-transcendence: the shift from 'what do I need?' to 'what does this situation need from me?' It's not selflessness. It may be the most expansive form of self-interest there is.",target:"SUMMARY"},
+  SUMMARY:{type:"summary",target:"END"},
+  END:{type:"end",text:"See you tomorrow."}
+};
+
+const TEMPLATES={
+  "internal+contribution+altrocentric":"Three things aligned today: you owned your choices, you gave without keeping score, and you held others in mind while doing it. That's not a perfect day — it's a good one. The kind that compounds.",
+  "internal+contribution+self":"You navigated today well and you contributed genuinely. The one layer still to unlock: connecting your effort to the people it ultimately reaches. The work changes when you can picture them.",
+  "internal+entitlement+altrocentric":"You saw your own agency today, and you held others in mind. The middle axis — contribution versus entitlement — is where the growth lives right now. The awareness and care are already present. Giving might be the bridge.",
+  "internal+entitlement+self":"You owned your choices today — that's real. The next step is turning that ownership outward: toward what you're offering, and toward who ultimately receives it.",
+  "external+contribution+altrocentric":"You gave today and you thought about others — even on a day that felt largely out of your hands. That combination matters. The thread worth pulling: you were more in control than it felt.",
+  "external+contribution+self":"You gave today even without a strong sense of agency — which is its own form of quiet strength. For tomorrow: try to catch one moment where you actually had a choice. It was probably there.",
+  "external+entitlement+altrocentric":"You thought about others today, and that's genuine. Agency and contribution are the axes to explore — not as moral obligations, but as sources of energy. People who feel in control and give tend to feel better. That's not coincidence.",
+  "external+entitlement+self":"Today felt largely outside your hands, and your attention stayed on what you needed. That's a human response to a hard day. Tomorrow is a clean canvas. The only question is: what's one thing you could own, give, or widen — just a little?"
+};
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let current="START", answers={}, signals={}, path=[], steps=0;
+const TOTAL=14;
+
+function signal(s){if(!s)return;const[ax,v]=s.split(":");if(!signals[ax])signals[ax]={};signals[ax][v]=(signals[ax][v]||0)+1}
+function dominant(ax){const s=signals[ax];if(!s)return null;return Object.keys(s).reduce((a,b)=>s[a]>=s[b]?a:b)}
+function interp(t){return(t||"").replace(/\{(\w+)\}/g,(_,k)=>answers[k]||"…")}
+function setDots(ax){
+  ["d1","d2","d3"].forEach(id=>document.getElementById(id).className="ad");
+  if(ax==="a1")document.getElementById("d1").className="ad on1";
+  else if(ax==="a2"){document.getElementById("d1").className="ad done";document.getElementById("d2").className="ad on2";}
+  else if(ax==="a3"){document.getElementById("d1").className="ad done";document.getElementById("d2").className="ad done";document.getElementById("d3").className="ad on3";}
+  else if(ax==="done"){["d1","d2","d3"].forEach(id=>document.getElementById(id).className="ad done");}
+}
+function setProgress(n){const p=Math.min(100,Math.round(n/TOTAL*100));document.getElementById("pf").style.width=p+"%"}
+
+// ══════════════════════════════════════════════
+// ROUTING ENGINE
+// ══════════════════════════════════════════════
+function go(id){
+  current=id; path.push(id);
+  const n=TREE[id]; if(!n)return;
+  if(n.signal)signal(n.signal);
+  if(n.type==="decision"){
+    const ans=answers[n.key];
+    for(const r of n.routes){if(r.m.includes(ans)){go(r.t);return}}
+    go(n.routes[0].t); return;
+  }
+  if(n.type==="bridge"){steps++;setProgress(steps);renderBridge(id);return}
+  if(n.type==="start"){renderStart();return}
+  if(n.type==="question"){steps++;setProgress(steps);if(n.axis)setDots(n.axis);renderQuestion(id);return}
+  if(n.type==="reflection"){steps++;setProgress(steps);if(n.axis)setDots(n.axis);renderReflection(id);return}
+  if(n.type==="summary"){steps=TOTAL;setProgress(TOTAL);setDots("done");renderSummary();return}
+  if(n.type==="end"){renderEnd();return}
+}
+
+function pick(qid,opt){answers[qid]=opt;go(TREE[qid].next)}
+
+// ══════════════════════════════════════════════
+// RENDERERS
+// ══════════════════════════════════════════════
+function card(inner,cls=""){document.getElementById("root").innerHTML=`<div class="card ${cls}"><div class="card-accent"></div>${inner}</div>`}
+function badge(axis,label){return`<div class="axis-badge ab-${axis}"><span class="ab-dot"></span>${label}</div>`}
+function btn(label,onclick,primary=false){return`<button class="btn${primary?" btn-primary":""}" onclick="${onclick}">${label}</button>`}
+
+function renderStart(){
+  card(`
+    <div class="start-hero">
+      <div class="start-icon">🌙</div>
+      <div class="start-title">Daily Reflection</div>
+      <div class="start-sub">Five minutes. Three questions each for three axes.<br>Same quality insight every time — no AI required.</div>
+      <div class="start-axes">
+        <span class="axis-pill" style="background:var(--a1bg);color:var(--a1);border:1px solid var(--a1border)">I · Locus</span>
+        <span class="axis-pill" style="background:var(--a2bg);color:var(--a2);border:1px solid var(--a2border)">II · Orientation</span>
+        <span class="axis-pill" style="background:var(--a3bg);color:var(--a3);border:1px solid var(--a3border)">III · Radius</span>
+      </div>
+      ${btn("Begin →","go('A1_OPEN')",true)}
+    </div>
+  `);
+}
+
+function renderQuestion(id){
+  const n=TREE[id];
+  const letters="ABCDE";
+  const opts=n.opts.map((o,i)=>`<button class="opt" onclick="pick('${id}','${o.replace(/'/g,"\\'")}')"><span class="ltr">${letters[i]}</span><span>${o}</span></button>`).join("");
+  card(`
+    ${badge(n.axis,n.label)}
+    <div class="q-text">${interp(n.text).replace(/\n/g,"<br>")}</div>
+    <div class="opts">${opts}</div>
+  `,`c-${n.axis}`);
+}
+
+function renderReflection(id){
+  const n=TREE[id];
+  const paragraphs=interp(n.text).split("\n\n").map(p=>`<p>${p}</p>`).join("");
+  card(`
+    ${badge(n.axis,n.label)}
+    <div class="r-text">${paragraphs}</div>
+    ${btn("Continue →",`go('${n.target}')`)}
+  `,`c-${n.axis}`);
+}
+
+function renderBridge(id){
+  const n=TREE[id];
+  card(`<div class="bridge-text">${n.text}</div>${btn("Continue →",`go('${n.target}')`)}`)
+}
+
+function renderSummary(){
+  const a1=dominant("axis1")||"external",a2=dominant("axis2")||"entitlement",a3=dominant("axis3")||"self";
+  const key=`${a1}+${a2}+${a3}`;
+  const tmpl=TEMPLATES[key]||TEMPLATES["external+entitlement+self"];
+  const mood=answers["A1_OPEN"]||"…";
+  const a1pct=a1==="internal"?80:35, a2pct=a2==="contribution"?80:30, a3pct=a3==="altrocentric"?80:30;
+  const a1c=a1==="internal"?"var(--a1)":"var(--text3)", a2c=a2==="contribution"?"var(--a2)":"var(--text3)", a3c=a3==="altrocentric"?"var(--a3)":"var(--text3)";
+
+  // Save to history
+  saveSession({date:new Date().toISOString(),mood,a1,a2,a3,summary:tmpl});
+
+  card(`
+    <div class="axis-badge" style="background:rgba(255,255,255,0.05);color:var(--text2);border:1px solid var(--border2)">Today's reflection</div>
+    <div class="q-text" style="margin-bottom:20px">You described today as <em>"${mood}"</em></div>
+    <div class="sum-grid">
+      <div class="sum-card">
+        <div class="sc-label">Axis I · Locus</div>
+        <div class="sc-val" style="color:${a1c}">${a1}</div>
+        <div class="sc-bar"><div class="sc-fill" style="width:${a1pct}%;background:${a1c}"></div></div>
+      </div>
+      <div class="sum-card">
+        <div class="sc-label">Axis II · Orientation</div>
+        <div class="sc-val" style="color:${a2c}">${a2}</div>
+        <div class="sc-bar"><div class="sc-fill" style="width:${a2pct}%;background:${a2c}"></div></div>
+      </div>
+      <div class="sum-card">
+        <div class="sc-label">Axis III · Radius</div>
+        <div class="sc-val" style="color:${a3c}">${a3}</div>
+        <div class="sc-bar"><div class="sc-fill" style="width:${a3pct}%;background:${a3c}"></div></div>
+      </div>
+    </div>
+    <div class="sum-reflection">${tmpl}</div>
+    <p style="font-size:12px;color:var(--text3);margin-top:4px">You've just proven you can look at your day clearly. That takes something.</p>
+    <div class="sum-actions">
+      ${btn("Close session →","go('END')",true)}
+      ${btn("Export reflection","exportReflection()")}
+    </div>
+  `,"c-summary");
+}
+
+function renderEnd(){
+  card(`
+    <div class="end-screen">
+      <div class="end-icon">✓</div>
+      <div class="end-text">See you tomorrow.</div>
+      <div class="end-sub" style="margin-top:8px;color:var(--text3)">Session saved. Check your history anytime.</div>
+      <div style="margin-top:24px">${btn("Start new session","resetSession()")}</div>
+    </div>
+  `,"c-end");
+}
+
+// ══════════════════════════════════════════════
+// SESSION HISTORY (localStorage)
+// ══════════════════════════════════════════════
+function getSessions(){try{return JSON.parse(localStorage.getItem("dt_sessions")||"[]")}catch{return[]}}
+function saveSession(s){const all=getSessions();all.unshift(s);if(all.length>30)all.pop();localStorage.setItem("dt_sessions",JSON.stringify(all))}
+function toggleHistory(){
+  const hp=document.getElementById("hp"),ov=document.getElementById("overlay");
+  const open=hp.classList.toggle("open");
+  ov.classList.toggle("open",open);
+  if(open)renderHistory();
+}
+function renderHistory(){
+  const sessions=getSessions();
+  const el=document.getElementById("hpContent");
+  if(!sessions.length){el.innerHTML='<div class="hp-empty">No sessions yet.<br>Complete a reflection to see your history.</div>';return}
+  el.innerHTML=sessions.map(s=>{
+    const d=new Date(s.date);
+    const ds=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+    return`<div class="hist-entry">
+      <div class="he-date">${ds}</div>
+      <div class="he-pills">
+        <span class="he-pill hp1">${s.a1}</span>
+        <span class="he-pill hp2">${s.a2}</span>
+        <span class="he-pill hp3">${s.a3}</span>
+      </div>
+      <div class="he-mood">"${s.mood}"</div>
+    </div>`;
+  }).join("");
+}
+
+function exportReflection(){
+  const a1=dominant("axis1")||"external",a2=dominant("axis2")||"entitlement",a3=dominant("axis3")||"self";
+  const tmpl=TEMPLATES[`${a1}+${a2}+${a3}`]||"";
+  const mood=answers["A1_OPEN"]||"";
+  const date=new Date().toLocaleDateString("en-GB",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  const lines=[
+    `# Daily Reflection — ${date}`,``,
+    `**Today felt like:** ${mood}`,``,
+    `## Axis Results`,``,
+    `| Axis | Leaning |`,`|------|---------|`,
+    `| I · Locus of Control | ${a1} |`,
+    `| II · Contribution vs Entitlement | ${a2} |`,
+    `| III · Radius of Concern | ${a3} |`,``,
+    `## Reflection`,``,tmpl,``,
+    `---`,`*DeepThought Daily Reflection Tree*`
+  ].join("\n");
+  const blob=new Blob([lines],{type:"text/markdown"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=`reflection-${new Date().toISOString().slice(0,10)}.md`;
+  a.click();URL.revokeObjectURL(url);
+  showToast("Reflection exported as Markdown");
+}
+
+function resetSession(){
+  current="START";answers={};signals={};path=[];steps=0;
+  setProgress(0);["d1","d2","d3"].forEach(id=>document.getElementById(id).className="ad");
+  go("START");
+}
+
+function showToast(msg){
+  const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2800);
+}
+
+// ══════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════
+go("START");
+</script>
+</body>
+</html>
